@@ -56,22 +56,125 @@ except Exception:
 # --- CONFIGURACIÓN DE PÁGINA Y ESTILOS ---
 st.set_page_config(page_title="Señal Más | Cargue Masivo", page_icon=isotipo, layout="wide")
 
+# --- ESTILOS CSS BLINDADOS CONTRA EL MODO OSCURO ---
 st.markdown("""
     <style>
+        /* ATAQUE A LAS VARIABLES GLOBALES DE STREAMLIT */
+        :root {
+            --text-color: #00233c !important;
+            --background-color: #ffffff !important;
+            --secondary-background-color: #f4f6f9 !important;
+        }
+
         #MainMenu {visibility: hidden;} footer {visibility: hidden;} header {visibility: hidden;}
         .stAppDeployButton {display:none;} div[data-testid="stToolbar"] { visibility: hidden !important; }
-        .main { background-color: #00233c; } .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
-        h1, h3 { text-align: center !important; }
-        h1 { color: #ffffff; font-size: 2.2rem; font-weight: 700; }
-        h3 { color: #b0c4de; font-size: 1.1rem; font-weight: 400; margin-bottom: 2.5rem; }
-        p, .stMarkdown p { color: #ffffff; }
-        .stTextInput > div > div > input { background-color: #ffffff; color: #00233c; border-radius: 8px; border: 2px solid #00a896; }
-        div[data-testid="stFormSubmitButton"] button, .stButton button {
+        
+        /* Fondo completamente blanco */
+        .stApp, .main { background-color: #ffffff !important; } 
+        .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
+        
+        /* Textos principales */
+        h1, h1 *, div[data-testid="stMarkdownContainer"] h1 { 
+            color: #00233c !important; 
+            text-align: center !important;
+            font-size: 2.2rem !important; 
+            margin-top: 0 !important; 
+            font-weight: 700 !important; 
+        }
+        
+        h3, h3 *, div[data-testid="stMarkdownContainer"] h3 { 
+            color: #00a896 !important; 
+            text-align: center !important;
+            font-size: 1.1rem !important; 
+            font-weight: 600 !important; 
+            margin-bottom: 2.5rem !important; 
+        }
+        
+        /* Etiquetas y descripciones */
+        label, label p, div[data-testid="stWidgetLabel"] p, div[data-testid="stMarkdownContainer"] p { 
+            color: #00233c !important; 
+            font-weight: 600 !important;
+        }
+
+        /* Inputs */
+        div[data-baseweb="input"] > div, 
+        div[data-baseweb="base-input"], 
+        div[data-baseweb="base-input"] > input {
+            background-color: #f4f6f9 !important; 
+            color: #000000 !important; 
+            -webkit-text-fill-color: #000000 !important; 
+        }
+        div[data-baseweb="input"] > div {
+            border-radius: 8px !important; 
+            border: 2px solid #00a896 !important;
+        }
+        
+        /* Subidor de archivos (área donde se arrastra) */
+        [data-testid="stFileUploaderDropzone"] {
+            background-color: #f4f6f9 !important;
+            border: 2px dashed #00a896 !important;
+            border-radius: 8px !important;
+        }
+        [data-testid="stFileUploaderDropzone"] * {
+            color: #00233c !important;
+            -webkit-text-fill-color: #00233c !important;
+        }
+        [data-testid="stFileUploader"] button {
+            background-color: #ffffff !important;
+            color: #00233c !important;
+            border: 1px solid #00a896 !important;
+        }
+        [data-testid="stFileUploader"] button svg {
+            fill: #00233c !important;
+        }
+        
+        /* RECUADRO DEL ARCHIVO CARGADO */
+        [data-testid="stUploadedFile"] {
+            background-color: #f4f6f9 !important;
+            border: 1px solid #00a896 !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stUploadedFile"] * {
+            color: #00233c !important;
+            -webkit-text-fill-color: #00233c !important;
+            background-color: transparent !important; 
+        }
+        [data-testid="stUploadedFile"] svg {
+            fill: #00233c !important;
+        }
+
+        /* NOTIFICACIONES (TOASTS) */
+        div[data-testid="stToast"] {
+            background-color: #ffffff !important;
+            border-left: 5px solid #00a896 !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+        }
+        div[data-testid="stToast"] * {
+            color: #00233c !important;
+            -webkit-text-fill-color: #00233c !important;
+        }
+        div[data-testid="stToast"] svg {
+            fill: #00a896 !important; 
+        }
+        
+        /* Botones generales (Submit, Reiniciar, Descargar) */
+        .stButton button, .stDownloadButton button {
             background-color: #00a896 !important; color: #ffffff !important; border-radius: 8px !important;
             font-weight: 700 !important; border: none !important; box-shadow: 0 4px 10px rgba(0,168,150,0.3) !important;
         }
-        .stButton button:hover { background-color: #02c3b1 !important; box-shadow: 0 6px 15px rgba(2,195,177,0.5) !important; }
-        .stDataFrame {background-color: white;}
+        .stButton button:hover, .stDownloadButton button:hover { 
+            background-color: #02c3b1 !important; box-shadow: 0 6px 15px rgba(2,195,177,0.5) !important; 
+        }
+        .stButton button *, .stDownloadButton button * {
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+        }
+        
+        /* Evitar fondo oscuro en la tabla de datos previsualizada */
+        .stDataFrame { background-color: transparent !important; }
+        
+        .stMarkdown hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, #00a896, transparent); margin-top: 3rem; }
     </style>
     """, unsafe_allow_html=True)
 
@@ -312,4 +415,4 @@ if st.session_state.excel_data is not None:
             st.rerun()
 
 st.markdown("---")
-st.markdown('<p style="color: #b0c4de; text-align: center; font-size: 0.9rem;">Señal Más | Innovación y Conectividad | Automatización Masiva</p>', unsafe_allow_html=True)
+st.markdown('<p style="color: #00233c; text-align: center; font-size: 0.9rem; font-weight: 600;">Señal Más | Innovación y Conectividad | Automatización Masiva</p>', unsafe_allow_html=True)
